@@ -1,0 +1,182 @@
+<div class="relatorio">
+  <section class="rel-topo">
+    <div class="rel-ident">
+      <h1 id="tMain">Relatório de entradas e compras</h1>
+      <p class="rel-empresa"><strong id="rNome"></strong> <span id="rDoc"></span></p>
+      <dl class="info" id="dest"></dl>
+      <div class="acoes noprint">
+        <button class="btn btn-laranja" id="buscarAgora" type="button" hidden><svg aria-hidden="true"><use href="img/icons.svg#i-refresh"/></svg><span>Buscar notas agora</span></button>
+        <button class="btn" id="baixarXml" type="button"><svg aria-hidden="true"><use href="img/icons.svg#i-download"/></svg><span>Baixar XMLs (.zip)</span></button>
+        <button class="btn btn-contorno" id="planilha" type="button"><svg aria-hidden="true"><use href="img/icons.svg#i-doc"/></svg>Exportar planilha</button>
+        <button class="btn btn-contorno" id="print" type="button"><svg aria-hidden="true"><use href="img/icons.svg#i-print"/></svg>Imprimir ou PDF</button>
+      </div>
+      <p class="busca-info noprint" id="buscaInfo" hidden></p>
+      <p class="aviso noprint" id="xmlMsg" role="status" aria-live="polite" hidden></p>
+    </div>
+
+    <div class="resumo-moldura"><aside class="resumo" aria-labelledby="tResumo">
+      <div class="resumo-cab">
+        <h2 id="tResumo">Resumo do mês</h2>
+        <label class="sr" for="mes">Mês</label>
+        <select id="mes"></select>
+      </div>
+      <ul class="resumo-lista" id="resumo"></ul>
+      <p class="resumo-pe" id="sincInfo"><svg aria-hidden="true"><use href="img/icons.svg#i-refresh"/></svg><span></span></p>
+    </aside></div>
+  </section>
+
+  <section class="novas noprint" id="novasBox" hidden>
+    <p id="novasTxt"></p>
+    <button class="btn btn-sm btn-contorno" id="soNovas" type="button" aria-pressed="false">Ver só as novas</button>
+  </section>
+
+  <section class="achar noprint" aria-labelledby="tAchar">
+    <div class="achar-cab">
+      <h2 id="tAchar">Não encontrou uma nota?</h2>
+      <p>Resolva por aqui, a qualquer hora. Se nada funcionar, <a href="#duvidas">veja as dúvidas frequentes</a>.</p>
+    </div>
+    <div class="achar-grade">
+      <form class="achar-item" id="formChave" novalidate>
+        <h3><span class="quad quad-t" aria-hidden="true"></span>Buscar pela chave de acesso</h3>
+        <p>São os 44 números que aparecem no DANFE, perto do código de barras. A nota entra no relatório na hora.</p>
+        <label class="sr" for="chaveIn">Chave de acesso</label>
+        <input id="chaveIn" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000">
+        <button class="btn btn-sm" type="submit">Buscar nota</button>
+      </form>
+      <div class="achar-item">
+        <h3><span class="quad quad-l" aria-hidden="true"></span>Enviar XMLs</h3>
+        <p>Para notas de venda do seu emissor, notas com mais de 90 dias e CT-e ou NFS-e. Aceita XMLs soltos ou um arquivo .zip.</p>
+        <label class="btn btn-sm btn-contorno arquivo" for="enviarXml"><svg aria-hidden="true"><use href="img/icons.svg#i-upload"/></svg>Escolher arquivos<input id="enviarXml" type="file" accept=".zip,.xml,application/zip,text/xml" multiple></label>
+      </div>
+    </div>
+    <p class="aviso" id="acharMsg" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="filtros noprint" aria-label="Filtros">
+    <div class="periodos" role="group" aria-label="Período rápido">
+      <button type="button" class="chip" data-per="mes">Este mês</button>
+      <button type="button" class="chip" data-per="anterior">Mês passado</button>
+      <button type="button" class="chip" data-per="90">Últimos 90 dias</button>
+      <button type="button" class="chip" data-per="ano">Este ano</button>
+      <button type="button" class="chip" data-per="tudo">Tudo</button>
+    </div>
+    <label class="campo"><span>Operação</span>
+      <select id="op">
+        <option value="entrada">Entradas</option>
+        <option value="saida">Saídas</option>
+        <option value="todas">Todas</option>
+      </select>
+    </label>
+    <label class="campo"><span>Tipo de nota</span>
+      <select id="tipo">
+        <option value="">Todos</option>
+        <option>NF-e</option>
+        <option>NFC-e</option>
+        <option>CT-e</option>
+        <option>NFS-e</option>
+      </select>
+    </label>
+    <label class="campo"><span>Situação</span>
+      <select id="sit">
+        <option value="validas">Válidas</option>
+        <option value="cancelada">Canceladas</option>
+        <option value="">Todas</option>
+      </select>
+    </label>
+    <label class="campo"><span>Emissão de</span><input type="date" id="de"></label>
+    <label class="campo"><span>Emissão até</span><input type="date" id="ate"></label>
+    <label class="campo"><span>UF</span><select id="uf"></select></label>
+    <label class="campo"><span>Valor mínimo</span><input type="number" id="min" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+    <label class="campo"><span>Valor máximo</span><input type="number" id="max" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+    <label class="campo largo2"><span>Buscar</span><input type="search" id="q" placeholder="Nome, CNPJ/CPF, número ou chave"></label>
+    <button class="btn btn-contorno" id="clear" type="button">Limpar filtros</button>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-cab">
+      <div><h2 id="tNotes">Notas fiscais de entrada</h2><p id="notesCap"></p></div>
+    </div>
+    <div class="rolagem tabela-notas">
+      <table>
+        <thead>
+          <tr>
+            <th>Emissão</th>
+            <th>Número</th>
+            <th>Tipo</th>
+            <th>Operação</th>
+            <th id="thDoc">CNPJ do emitente</th>
+            <th id="thNome">Emitente</th>
+            <th>UF</th>
+            <th class="num">Valor total</th>
+            <th class="noprint">XML</th>
+            <th class="noprint"><span class="sr">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="bloco-cab">
+      <div><h2 id="tRank">Maiores fornecedores</h2><p>Calculado sobre as notas da tabela acima, do maior para o menor valor.</p></div>
+    </div>
+    <div class="rolagem ranking">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th id="thRankNome">Fornecedor</th>
+            <th>CNPJ/CPF</th>
+            <th>UF</th>
+            <th class="num">Notas</th>
+            <th class="num">Valor</th>
+            <th>Participação</th>
+          </tr>
+        </thead>
+        <tbody id="rank"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloco grafico">
+    <div class="bloco-cab">
+      <div><h2 id="tChart">Compras dia a dia</h2><p id="chcap"></p></div>
+      <p class="legenda" aria-hidden="true"><span class="lg-barra"></span>Valor do dia <span class="lg-linha"></span>Acumulado no mês</p>
+    </div>
+    <div class="rolagem" id="chart"></div>
+  </section>
+
+  <section class="bloco duvidas noprint" id="duvidas" aria-labelledby="tDuvidas">
+    <div class="bloco-cab"><div><h2 id="tDuvidas">Dúvidas frequentes</h2><p>As respostas para o que mais perguntam ao escritório.</p></div></div>
+    <details>
+      <summary>Uma nota que recebi não aparece. O que faço?</summary>
+      <p>A SEFAZ costuma levar alguns minutos para registrar uma nota recém-emitida. O portal consulta a SEFAZ sozinho às 6h e às 18h. Se não quiser esperar, use "Buscar notas agora" (a SEFAZ aceita uma busca por hora) ou, mais rápido, "Buscar pela chave de acesso" com os 44 números do DANFE.</p>
+    </details>
+    <details>
+      <summary>Minhas notas de venda (saídas) não aparecem.</summary>
+      <p>A SEFAZ só entrega automaticamente as notas emitidas <em>para</em> a sua empresa (compras e fretes). As notas que a sua empresa emite ficam no seu sistema emissor: exporte os XMLs dele e use "Enviar XMLs". Também vale para NFC-e, CT-e emitidos por você e NFS-e.</p>
+    </details>
+    <details>
+      <summary>O que significa "Resumo" na coluna XML?</summary>
+      <p>Para algumas notas a SEFAZ entrega só um resumo (valor, emitente e data) até a sua empresa confirmar que tomou conhecimento da compra (a "ciência da operação"). Clique em "Liberar XML" na linha da nota: o portal registra a ciência e baixa o XML. A ciência não aceita nem recusa a compra; só informa à SEFAZ que você viu a nota.</p>
+    </details>
+    <details>
+      <summary>Preciso de uma nota com mais de 90 dias.</summary>
+      <p>A SEFAZ guarda as notas para download por 90 dias. Para notas mais antigas, peça o XML ao fornecedor (ele é obrigado a enviar) ou procure no seu e-mail, e use "Enviar XMLs".</p>
+    </details>
+    <details>
+      <summary>Por que uma nota aparece riscada?</summary>
+      <p>Ela foi cancelada pelo emitente. Notas canceladas ficam fora dos totais. Para vê-las, escolha "Canceladas" no filtro Situação.</p>
+    </details>
+    <details>
+      <summary>Como envio o relatório para alguém?</summary>
+      <p>Use "Imprimir ou PDF" para gerar um PDF do que está filtrado na tela, "Exportar planilha" para abrir no Excel, ou "Baixar XMLs" para mandar os arquivos das notas.</p>
+    </details>
+    <details>
+      <summary>Quero trocar minha senha ou sair de outros aparelhos.</summary>
+      <p>Clique em "Minha conta", no topo da página. Se esqueceu a senha, fale com o escritório para receber uma senha provisória.</p>
+    </details>
+  </section>
+</div>

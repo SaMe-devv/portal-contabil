@@ -1,0 +1,21 @@
+/* Impressão em A4 paisagem, sempre com fundo branco */
+@page { size: A4 landscape; margin: 10mm; }
+
+body { font-size: 10px; background: #fff !important; color: #000 !important; }
+.noprint, .topo, .rodape-site, .filtros, .skip, .abas, dialog { display: none !important; }
+.wrap { max-width: none; padding: 0; }
+.pagina { padding-top: 0; }
+.rel-topo { grid-template-columns: 1.3fr 1fr; gap: 16px; }
+h1 { font-size: 22px; }
+h2 { font-size: 15px; }
+.resumo { box-shadow: none; margin: 0; padding: 10px; }
+.resumo-moldura::before { display: none; }
+.resumo, .resumo-lista li, .resumo-lista .ic-box, .bb, .ln, .part i, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bloco { margin-top: 14px; break-inside: auto; }
+.rolagem, .ranking { overflow: visible; max-height: none; }
+table { min-width: 0; font-size: 9.5px; }
+th, td { padding: 3px 5px; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+.grafico { break-inside: avoid; }
+.chart-svg { min-width: 0; }
