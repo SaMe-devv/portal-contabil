@@ -28,7 +28,7 @@ Para atualizar: publique os arquivos novos. Não há variável de ambiente nova;
 **Visual:** identidade da logo SaMe (verde-petróleo #008E97, laranja #F58220, fontes Montserrat e Open Sans, cantos retos como os quadrados da logo), tela de entrada nova, resumo do mês, situação das notas (canceladas fora dos totais) e painel do escritório em abas. A logo está em `public/img/` (`logo-marca.png`, `logo-same-completa.png` e os favicons).
 
 **Segurança**
-- Sessões guardadas no banco: sair encerra a sessão de verdade, e o cliente pode sair de todos os aparelhos. A sessão cai após 2 h sem uso (1 h para o escritório) e dura no máximo 12 h.
+- Sessões guardadas no banco: sair encerra a sessão de verdade, e o cliente pode sair de todos os aparelhos. A sessão é encerrada após **10 minutos sem uso** (a tela avisa 1 minuto antes, com o botão "Continuar conectado"), termina ao fechar o navegador e dura no máximo 12 h.
 - O cliente recebe uma **senha provisória** e é obrigado a criar a dele no primeiro acesso (mínimo de 10 caracteres, letras e números, sem senhas comuns).
 - **Verificação em duas etapas** (Google Authenticator etc.) para o escritório.
 - Limite de tentativas por login, por IP e pela combinação dos dois (bloqueio de 15 minutos).

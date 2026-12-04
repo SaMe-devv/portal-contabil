@@ -42,14 +42,65 @@ export function accountMenu() {
 }
 
 // Encerra a sessão no navegador depois de um tempo sem uso (o servidor também encerra).
+// Encerra a sessão após `minutes` sem uso, com aviso 1 minuto antes.
+// A última atividade é compartilhada entre as abas abertas do portal, e enquanto a pessoa usa a tela
+// o servidor é avisado de minuto em minuto (ele também encerra a sessão por conta própria).
+const ACT_KEY = 'portal-ultima-atividade';
 export function idleLogout(minutes) {
-  let timer;
-  const reset = () => {
-    clearTimeout(timer);
-    timer = setTimeout(logout, minutes * 60 * 1000);
+  const limit = minutes * 60 * 1000;
+  const warnAt = limit - 60 * 1000;
+  let local = Date.now();
+  let lastPing = Date.now();
+  let leaving = false;
+
+  const read = () => {
+    try { return Math.max(local, Number(localStorage.getItem(ACT_KEY)) || 0); } catch { return local; }
   };
-  ['click', 'keydown', 'scroll', 'pointermove'].forEach((e) => window.addEventListener(e, reset, { passive: true }));
-  reset();
+  const banner = document.createElement('div');
+  banner.className = 'aviso-sessao';
+  banner.setAttribute('role', 'alertdialog');
+  banner.setAttribute('aria-live', 'assertive');
+  banner.hidden = true;
+  banner.innerHTML = '<p><strong>Sua sessão vai ser encerrada</strong> por falta de uso em <span></span> segundos.</p>'
+    + '<button type="button" class="btn btn-sm">Continuar conectado</button>';
+  document.body.append(banner);
+
+  const touch = () => {
+    if (leaving) return;
+    local = Date.now();
+    try { localStorage.setItem(ACT_KEY, String(local)); } catch { /* sem armazenamento: vale só esta aba */ }
+    banner.hidden = true;
+    if (local - lastPing > 60 * 1000) {
+      lastPing = local;
+      api('/api/me').catch((error) => { if (error.status === 401) expire(); });
+    }
+  };
+  const expire = async () => {
+    if (leaving) return;
+    leaving = true;
+    await api('/api/logout', { method: 'POST' }).catch(() => {});
+    location.replace('/index.html?saiu=inatividade');
+  };
+  const check = () => {
+    const idle = Date.now() - read();
+    if (idle >= limit) return expire();
+    if (idle >= warnAt) {
+      banner.hidden = false;
+      banner.querySelector('span').textContent = String(Math.max(0, Math.ceil((limit - idle) / 1000)));
+    } else {
+      banner.hidden = true;
+    }
+    return undefined;
+  };
+
+  banner.querySelector('button').addEventListener('click', touch);
+  ['click', 'keydown', 'scroll', 'pointerdown', 'touchstart'].forEach((e) => window.addEventListener(e, touch, { passive: true }));
+  window.addEventListener('pointermove', () => { if (banner.hidden) touch(); }, { passive: true });
+  // Volta à aba ou o computador acorda: confere na hora (os timers ficam lentos em abas paradas).
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  touch();
+  setInterval(check, 1000);
 }
 
 export function showMsg(target, text, kind = 'erro') {

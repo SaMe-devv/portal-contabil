@@ -11,6 +11,10 @@ const goTo = (user) => {
 };
 
 passwordToggles();
+if (new URLSearchParams(location.search).get('saiu') === 'inatividade') {
+  showMsg(message, 'Sua sessão foi encerrada depois de 10 minutos sem uso. Entre novamente.', 'alerta');
+  history.replaceState(null, '', '/index.html');
+}
 // Quem já tem sessão válida vai direto para o painel.
 api('/api/me').then(goTo).catch(() => {});
 

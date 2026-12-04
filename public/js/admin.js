@@ -651,7 +651,7 @@ async function init() {
     $('#who').textContent = me.email;
     accountMenu();
     passwordToggles();
-    idleLogout(60);
+    idleLogout(10);
     drawTfa();
     let tab = 'clientes';
     try { tab = sessionStorage.getItem('aba') || tab; } catch { /* sem armazenamento */ }

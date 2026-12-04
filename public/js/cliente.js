@@ -10,7 +10,7 @@ async function init() {
     if (user.mustChange) return location.replace('/senha.html');
     $('#who').textContent = user.nome || user.email;
     accountMenu();
-    idleLogout(120);
+    idleLogout(10);
 
     const report = await mountReport($('#report'));
     await report.refresh();
